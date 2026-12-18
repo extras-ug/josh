@@ -1,0 +1,146 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user record anchoring private subcollections for test phone numbers and verification logs.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID matching the document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Optional display label for the signed-in account.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "authProvider": {
+          "type": "string",
+          "description": "Primary authentication provider used to create the profile.",
+          "enum": ["phone", "google"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was last updated."
+        }
+      },
+      "required": ["uid", "displayName", "authProvider", "createdAt", "updatedAt"]
+    },
+    "TestPhoneEntry": {
+      "title": "TestPhoneEntry",
+      "description": "Saved fictional phone number and 6-digit verification code reference configured in Firebase Console for testing.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "UID of the user who owns this test phone entry.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "label": {
+          "type": "string",
+          "description": "Short descriptive name for the test number.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "phoneNumber": {
+          "type": "string",
+          "description": "E.164 formatted phone number (e.g. +16505553434).",
+          "minLength": 8,
+          "maxLength": 16,
+          "pattern": "^\\+[1-9][0-9]{6,14}$"
+        },
+        "verificationCode": {
+          "type": "string",
+          "description": "6-digit verification code paired with the test phone number.",
+          "minLength": 6,
+          "maxLength": 6,
+          "pattern": "^[0-9]{6}$"
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional note about the test scenario.",
+          "maxLength": 240
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last updated."
+        }
+      },
+      "required": ["ownerId", "label", "phoneNumber", "verificationCode", "createdAt", "updatedAt"]
+    },
+    "VerificationLog": {
+      "title": "VerificationLog",
+      "description": "Immutable audit record of a phone verification attempt made by the signed-in user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "UID of the user who performed the verification attempt.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "phoneNumber": {
+          "type": "string",
+          "description": "E.164 formatted phone number used in the attempt.",
+          "minLength": 8,
+          "maxLength": 16,
+          "pattern": "^\\+[1-9][0-9]{6,14}$"
+        },
+        "method": {
+          "type": "string",
+          "description": "Verification flow used.",
+          "enum": ["firebase_phone_auth", "firebase_test_number"]
+        },
+        "outcome": {
+          "type": "string",
+          "description": "Terminal result of the verification step.",
+          "enum": ["code_sent", "verified", "failed"]
+        },
+        "errorCode": {
+          "type": "string",
+          "description": "Optional Firebase Auth error code when outcome is failed.",
+          "maxLength": 80
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the attempt."
+        }
+      },
+      "required": ["ownerId", "phoneNumber", "method", "outcome", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile document keyed by Firebase Auth UID."
+    },
+    "/users/{userId}/testNumbers/{entryId}": {
+      "schema": { "$ref": "#/entities/TestPhoneEntry" },
+      "description": "User-owned fictional test phone numbers and 6-digit verification codes."
+    },
+    "/users/{userId}/verificationLogs/{logId}": {
+      "schema": { "$ref": "#/entities/VerificationLog" },
+      "description": "User-owned immutable verification attempt logs."
+    }
+  }
+}
